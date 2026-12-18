@@ -624,6 +624,8 @@
 						for="disable_open">{{ $__t('Can\'t be opened') }}
 					</label>
 				</div>
+				<small id="disable_open-locked-hint"
+					class="form-text text-muted d-none">{{ $__t('Always enabled when "%s" is enabled', $__t('Can\'t be consumed directly')) }}</small>
 			</div>
 			@endif
 
@@ -664,7 +666,7 @@
 						for="disable_direct_consume">{{ $__t('Can\'t be consumed directly') }}&nbsp;<i class="fa-solid fa-question-circle text-muted"
 							data-toggle="tooltip"
 							data-trigger="hover click"
-							title="{{ $__t('When enabled, this product can\'t be consumed on the consume page or the stock overview, only its sub products can (useful for parent products which are just used as a generic product, recipes and chores can still use it to consume any of its sub products)') }}"></i>
+							title="{{ $__t('When enabled, this product can\'t be consumed on the consume page or the stock overview, only its sub products can (useful for parent products which are just used as a generic product, recipes and chores can still use it to consume any of its sub products) - this also enables "Can\'t be opened"') }}"></i>
 					</label>
 				</div>
 			</div>

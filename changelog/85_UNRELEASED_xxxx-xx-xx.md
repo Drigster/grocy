@@ -5,6 +5,7 @@
   - A product can't be a sub product of one of its own sub products
 - Added a new product option "Can't be consumed directly"
   - When enabled the product can't be consumed itself (it's not selectable on the consume page and its consume buttons on the stock overview page are disabled), useful for generic parent products where always a specific sub product should be consumed
+  - This also enables (and locks) the product option "Can't be opened"
   - Recipes and chores can still use it (consuming any of its sub products), and specific stock entries of it can still be consumed
   - Defaults to disabled, so no changed behavior when not configured
 
