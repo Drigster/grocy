@@ -1,0 +1,47 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant Community Add-on: Grocy
+# Sets up Grocy before the server starts
+# ==============================================================================
+# One time import of existing Grocy data (e.g. the data folder of the official
+# Grocy add-on, taken from a backup), only when there is no data yet
+import_dir="/share/grocy_fork_import"
+if ! bashio::fs.directory_exists "/data/grocy" \
+    && bashio::fs.file_exists "${import_dir}/grocy.db"; then
+    bashio::log.info "Importing existing Grocy data from ${import_dir}..."
+    cp -R "${import_dir}" /data/grocy
+    rm -f -r /data/grocy/viewcache /data/grocy/.viewcache-version
+    chown -R nginx:nginx /data/grocy
+    bashio::log.info "Import done, ${import_dir} can be deleted now"
+fi
+
+if ! bashio::fs.directory_exists "/data/grocy"; then
+    bashio::log.debug 'Data directory not initialized, doing that now...'
+
+    # Setup structure
+    cp -R /var/www/grocy/data /data/grocy
+
+    bashio::log.warning "The default login credentials are username: 'admin' password: 'admin'."
+    bashio::log.warning "Please change the password after first login!"
+fi
+
+# The view cache is keyed by a hash of the Grocy version and the base URL, so
+# the ingress and direct access pools each get their own folder. Only clear it
+# when the Grocy version changed, which is what leaves stale folders behind.
+# Clearing it on every start would make the first request of every pool a
+# redirect to the root, which is exactly what the split cache prevents.
+viewcache_stamp="/data/grocy/.viewcache-version"
+grocy_version=$(sha256sum /var/www/grocy/version.json | cut -d' ' -f1)
+if [[ "$(cat "${viewcache_stamp}" 2>/dev/null)" != "${grocy_version}" ]]; then
+    bashio::log.debug 'Grocy version changed, clearing the view cache...'
+    rm -f -r /data/grocy/viewcache
+fi
+
+mkdir -p /data/grocy/viewcache
+chown nginx:nginx /data/grocy/viewcache
+echo "${grocy_version}" > "${viewcache_stamp}"
+
+bashio::log.debug 'Symlinking data directory to persistent storage location...'
+rm -f -r /var/www/grocy/data
+ln -s /data/grocy /var/www/grocy/data

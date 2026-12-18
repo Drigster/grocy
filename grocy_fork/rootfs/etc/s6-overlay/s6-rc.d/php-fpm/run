@@ -1,0 +1,140 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant Community Add-on: Grocy
+# Runs the PHP-FPM daemon
+# ==============================================================================
+declare caldayweek
+declare mealday
+export GROCY_CULTURE
+export GROCY_CURRENCY
+export GROCY_ENTRY_PAGE
+export GROCY_GROCYCODE_TYPE
+
+bashio::log.info "Starting PHP-FPM..."
+
+if bashio::config.false 'features.batteries'; then
+    export GROCY_FEATURE_FLAG_BATTERIES=""
+fi
+
+if bashio::config.false 'features.calendar'; then
+    export GROCY_FEATURE_FLAG_CALENDAR=""
+fi
+
+if bashio::config.false 'features.chores'; then
+    export GROCY_FEATURE_FLAG_CHORES=""
+fi
+
+if bashio::config.false 'features.equipment'; then
+    export GROCY_FEATURE_FLAG_EQUIPMENT=""
+fi
+
+if bashio::config.false 'features.recipes'; then
+    export GROCY_FEATURE_FLAG_RECIPES=""
+fi
+
+if bashio::config.false 'features.shoppinglist'; then
+    export GROCY_FEATURE_FLAG_SHOPPINGLIST=""
+fi
+
+if bashio::config.false 'features.stock'; then
+    export GROCY_FEATURE_FLAG_STOCK=""
+fi
+
+if bashio::config.false 'features.tasks'; then
+    export GROCY_FEATURE_FLAG_TASKS=""
+fi
+
+if bashio::config.true 'printers.label_printer.enabled'; then
+    export GROCY_FEATURE_FLAG_LABEL_PRINTER=1
+fi
+
+if bashio::config.true 'printers.thermal_printer.enabled'; then
+    export GROCY_FEATURE_FLAG_THERMAL_PRINTER=1
+    export GROCY_TPRINTER_IS_NETWORK_PRINTER=1
+fi
+
+if bashio::config.has_value 'tweaks.calendar_first_day_of_week'; then
+    caldayweek=$(bashio::config 'tweaks.calendar_first_day_of_week')
+    export GROCY_CALENDAR_FIRST_DAY_OF_WEEK=${caldayweek}
+fi
+
+if bashio::config.false 'tweaks.chores_assignment'; then
+    export GROCY_FEATURE_FLAG_CHORES_ASSIGNMENTS=""
+fi
+
+if bashio::config.has_value 'tweaks.meal_plan_first_day_of_week'; then
+    mealday=$(bashio::config 'tweaks.meal_plan_first_day_of_week')
+    export GROCY_MEAL_PLAN_FIRST_DAY_OF_WEEK=${mealday}
+fi
+
+if bashio::config.false 'tweaks.multiple_shopping_lists'; then
+    export GROCY_FEATURE_FLAG_SHOPPINGLIST_MULTIPLE_LISTS=""
+fi
+
+if bashio::config.false 'tweaks.stock_best_before_date_tracking'; then
+    export GROCY_FEATURE_FLAG_STOCK_BEST_BEFORE_DATE_TRACKING=""
+fi
+
+if bashio::config.false 'tweaks.stock_location_tracking'; then
+    export GROCY_FEATURE_FLAG_STOCK_LOCATION_TRACKING=""
+fi
+
+if bashio::config.false 'tweaks.stock_price_tracking'; then
+    export GROCY_FEATURE_FLAG_STOCK_PRICE_TRACKING=""
+fi
+
+if bashio::config.false 'tweaks.stock_product_freezing'; then
+    export GROCY_FEATURE_FLAG_STOCK_PRODUCT_FREEZING=""
+fi
+
+if bashio::config.false 'tweaks.stock_product_opened_tracking'; then
+    export GROCY_FEATURE_FLAG_STOCK_PRODUCT_OPENED_TRACKING=""
+fi
+
+if bashio::config.false 'tweaks.stock_count_opened_products_against_minimum_stock_amount'; then
+    export GROCY_FEATURE_SETTING_STOCK_COUNT_OPENED_PRODUCTS_AGAINST_MINIMUM_STOCK_AMOUNT=""
+fi
+
+if bashio::config.has_value 'printers.label_printer.webhook'; then
+    GROCY_LABEL_PRINTER_WEBHOOK="$(bashio::config 'printers.label_printer.webhook')"
+    export GROCY_LABEL_PRINTER_WEBHOOK
+fi
+
+if bashio::config.false 'printers.label_printer.run_server'; then
+    export GROCY_LABEL_PRINTER_RUN_SERVER=""
+fi
+
+if bashio::config.has_value 'printers.label_printer.params'; then
+    GROCY_LABEL_PRINTER_PARAMS="$(bashio::config 'printers.label_printer.params')"
+    export GROCY_LABEL_PRINTER_PARAMS
+fi
+
+if bashio::config.true 'printers.label_printer.hook_json'; then
+    export GROCY_LABEL_PRINTER_HOOK_JSON=1
+fi
+
+if bashio::config.false 'printers.thermal_printer.print_quantity_name'; then
+    export GROCY_TPRINTER_PRINT_QUANTITY_NAME=""
+fi
+
+if bashio::config.false 'printers.thermal_printer.print_notes'; then
+    export GROCY_TPRINTER_PRINT_NOTES=""
+fi
+
+if bashio::config.has_value 'printers.thermal_printer.ip'; then
+    GROCY_TPRINTER_IP="$(bashio::config 'printers.thermal_printer.ip')"
+    export GROCY_TPRINTER_IP
+fi
+
+if bashio::config.has_value 'printers.thermal_printer.port'; then
+    GROCY_TPRINTER_PORT="$(bashio::config 'printers.thermal_printer.port')"
+    export GROCY_TPRINTER_PORT
+fi
+
+GROCY_CULTURE=$(bashio::config "culture")
+GROCY_CURRENCY=$(bashio::config "currency")
+GROCY_ENTRY_PAGE=$(bashio::config 'entry_page')
+GROCY_GROCYCODE_TYPE=$(bashio::config 'grocycode_type')
+
+exec php-fpm85 -R --nodaemonize

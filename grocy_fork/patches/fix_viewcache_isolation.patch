@@ -1,0 +1,56 @@
+diff --git a/app.php b/app.php
+index 73515c7..fcf3d5f 100644
+--- a/app.php
++++ b/app.php
+@@ -50,13 +50,6 @@ catch (\Grocy\Helpers\EInvalidConfig $ex)
+ 	exit('Invalid setting in config.php: ' . $ex->getMessage());
+ }
+ 
+-// Create data/viewcache folder if it doesn't exist
+-$viewcachePath = GROCY_DATAPATH . '/viewcache';
+-if (!file_exists($viewcachePath))
+-{
+-	mkdir($viewcachePath);
+-}
+-
+ // Empty data/viewcache when and trigger database migrations when:
+ // The version changed (so when an update was done)
+ // GROCY_BASE_URL OR GROCY_BASE_PATH changed
+@@ -66,6 +59,19 @@ if (GROCY_MODE === 'dev')
+ 	// For dev mode use routes.php to track changes
+ 	$hash = hash('sha256', file_get_contents(__DIR__ . '/routes.php'));
+ }
++
++// Create the viewcache folder if it doesn't exist.
++// This add-on serves ingress and direct access from two PHP-FPM pools that have
++// a different GROCY_BASE_URL, so every configuration gets its own cache folder.
++// Sharing one folder makes each pool wipe the other's cache and redirect to the
++// root on every request.
++define('GROCY_VIEWCACHE_PATH', GROCY_DATAPATH . '/viewcache/' . $hash);
++$viewcachePath = GROCY_VIEWCACHE_PATH;
++if (!file_exists($viewcachePath))
++{
++	mkdir($viewcachePath, 0777, true);
++}
++
+ $hashCacheFile = $viewcachePath . "/$hash.txt";
+ if (!file_exists($hashCacheFile))
+ {
+@@ -89,7 +95,7 @@ $app = AppFactory::create();
+ $container = $app->getContainer();
+ $container->set('view', function (Container $container)
+ {
+-	return new SlimBladeView(__DIR__ . '/views', GROCY_DATAPATH . '/viewcache');
++	return new SlimBladeView(__DIR__ . '/views', GROCY_VIEWCACHE_PATH);
+ });
+ 
+ $container->set('UrlManager', function (Container $container)
+@@ -121,7 +127,7 @@ $app->addRoutingMiddleware();
+ $errorMiddleware = $app->addErrorMiddleware(true, false, false);
+ $errorMiddleware->setDefaultErrorHandler(new ExceptionController($container, $app->getResponseFactory()));
+ 
+-$app->getRouteCollector()->setCacheFile(GROCY_DATAPATH . '/viewcache/route_cache.php');
++$app->getRouteCollector()->setCacheFile(GROCY_VIEWCACHE_PATH . '/route_cache.php');
+ 
+ ob_clean(); // No response output before here
+ $app->run();
