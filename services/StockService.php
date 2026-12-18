@@ -448,15 +448,24 @@ class StockService extends BaseService
 				$potentialStockEntries = FindAllObjectsInArrayByPropertyValue($potentialStockEntries, 'stock_id', $specificStockEntryId);
 			}
 
-			if ($locationId === null)
+			// The potential stock entries are already filtered by location, specific stock entry and (if allowed) include sub products,
+			// those amounts need to be converted to the QU stock of this product (as done below when consuming them)
+			$productStockAmountTotal = 0;
+			foreach ($potentialStockEntries as $stockEntry)
 			{
-				$productStockAmountTotal = $this->DB->stock()->where('product_id = :1', $productId)->sum('amount');
+				$stockEntryAmount = $stockEntry->amount;
+				if ($stockEntry->product_id != $productId)
+				{
+					$subProduct = $this->DB->products($stockEntry->product_id);
+					$conversion = $this->DB->cache__quantity_unit_conversions_resolved()->where('product_id = :1 AND from_qu_id = :2 AND to_qu_id = :3', $stockEntry->product_id, $productDetails->product->qu_id_stock, $subProduct->qu_id_stock)->fetch();
+					if ($conversion != null)
+					{
+						$stockEntryAmount = $stockEntryAmount / $conversion->factor;
+					}
+				}
+				$productStockAmountTotal += $stockEntryAmount;
 			}
-			else
-			{
-				$productStockAmountTotal = $this->DB->stock()->where('product_id = :1 AND location_id = :2', $productId, $locationId)->sum('amount');
-			}
-			if ($amount > $productStockAmountTotal)
+			if (round($amount, 2) > round($productStockAmountTotal, 2))
 			{
 				throw new \Exception('Amount to be consumed cannot be > current unopened stock amount (if supplied, at the desired location)');
 			}
