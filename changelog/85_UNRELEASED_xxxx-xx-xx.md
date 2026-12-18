@@ -6,4 +6,5 @@
 
 ### Stock
 
+- Fixed that consuming or opening a parent product with sub product substitution (e.g. on the consume page or via the stock overview page) failed when the parent product itself had not enough own stock
 - Fixed that the opened amount of a parent product (aggregated over its sub products) was wrong when its sub products use a different quantity unit than the parent product
