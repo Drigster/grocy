@@ -433,30 +433,50 @@ if (Grocy.EditMode === "create" || GetUriParam("flow") == "InplaceNewProductByEx
 	}
 }
 
+// Calls callback with true when the given product or any of its parent products (over all nesting levels)
+// has "Accumulate sub products min. stock amount" enabled
+function IsMinStockAmountAccumulatedByParentProduct(productId, callback)
+{
+	Grocy.Api.Get('objects/products/' + productId,
+		function (product)
+		{
+			if (BoolVal(product.cumulate_min_stock_amount_of_sub_products))
+			{
+				callback(true);
+			}
+			else if (product.parent_product_id)
+			{
+				IsMinStockAmountAccumulatedByParentProduct(product.parent_product_id, callback);
+			}
+			else
+			{
+				callback(false);
+			}
+		},
+		function (xhr)
+		{
+			console.error(xhr);
+		}
+	);
+}
+
 Grocy.Components.ProductPicker.GetPicker().on('change', function (e)
 {
 	var parentProductId = $(e.target).val();
 
 	if (parentProductId)
 	{
-		Grocy.Api.Get('objects/products/' + parentProductId,
-			function (parentProduct)
+		IsMinStockAmountAccumulatedByParentProduct(parentProductId, function (isAccumulated)
+		{
+			if (isAccumulated)
 			{
-				if (BoolVal(parentProduct.cumulate_min_stock_amount_of_sub_products))
-				{
-
-					$("#min_stock_amount").attr("disabled", "");
-				}
-				else
-				{
-					$('#min_stock_amount').removeAttr("disabled");
-				}
-			},
-			function (xhr)
-			{
-				console.error(xhr);
+				$("#min_stock_amount").attr("disabled", "");
 			}
-		);
+			else
+			{
+				$('#min_stock_amount').removeAttr("disabled");
+			}
+		});
 	}
 	else
 	{
