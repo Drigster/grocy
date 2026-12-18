@@ -2498,3 +2498,12 @@ msgstr ""
 
 msgid "Last access"
 msgstr ""
+
+msgid "Can't be consumed directly"
+msgstr ""
+
+msgid "When enabled, this product can't be consumed on the consume page or the stock overview, only its sub products can (useful for parent products which are just used as a generic product, recipes and chores can still use it to consume any of its sub products) - this also enables \"Can't be opened\""
+msgstr ""
+
+msgid "Always enabled when \"%s\" is enabled"
+msgstr ""

@@ -37,7 +37,7 @@ class StockController extends BaseController
 	public function Consume(Request $request, Response $response, array $args)
 	{
 		return $this->RenderPage($response, 'consume', [
-			'products' => $this->DB->products_view()->where('active = 1')->where('id IN (SELECT product_id from stock_current WHERE amount_aggregated > 0)')->orderBy('name'),
+			'products' => $this->DB->products_view()->where('active = 1 AND disable_direct_consume = 0')->where('id IN (SELECT product_id from stock_current WHERE amount_aggregated > 0)')->orderBy('name'),
 			'recipes' => $this->DB->recipes()->where('type', RecipesService::RECIPE_TYPE_NORMAL)->orderBy('name', 'COLLATE NOCASE'),
 			'locations' => $this->DB->locations()->orderBy('name', 'COLLATE NOCASE'),
 			'quantityUnits' => $this->DB->quantity_units()->orderBy('name', 'COLLATE NOCASE'),

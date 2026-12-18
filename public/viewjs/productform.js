@@ -491,3 +491,21 @@ if (Grocy.EditMode == "edit")
 {
 	$(".save-product-button").toggleClass("default-submit-button");
 }
+
+// "Can't be consumed directly" implies "Can't be opened" (enforced by a database trigger),
+// so lock that option while it's enabled
+$('#disable_direct_consume').on('change', function()
+{
+	if (this.checked)
+	{
+		$('#disable_open').prop('checked', true);
+		$('#disable_open').attr('disabled', '');
+		$('#disable_open-locked-hint').removeClass('d-none');
+	}
+	else
+	{
+		$('#disable_open').removeAttr('disabled');
+		$('#disable_open-locked-hint').addClass('d-none');
+	}
+});
+$('#disable_direct_consume').trigger('change');

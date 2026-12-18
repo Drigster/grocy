@@ -356,6 +356,11 @@ function RefreshProductRow(productId)
 					$(".product-open-button[data-product-id='" + productId + "']").removeClass("disabled");
 				}
 
+				if (result.product.disable_direct_consume == 1)
+				{
+					$(".product-consume-button[data-product-id='" + productId + "']").addClass("disabled");
+				}
+
 				if (result.product.disable_open == 1 || result.stock_amount == result.stock_amount_opened)
 				{
 					$(".product-open-button[data-product-id='" + productId + "']").addClass("disabled");
