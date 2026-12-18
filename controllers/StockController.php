@@ -207,8 +207,7 @@ class StockController extends BaseController
 				'shoppinglocations' => $this->DB->shopping_locations()->where('active = 1')->orderBy('name', 'COLLATE NOCASE'),
 				'productgroups' => $this->DB->product_groups()->where('active = 1')->orderBy('name', 'COLLATE NOCASE'),
 				'userfields' => UserfieldsService::GetInstance()->GetFields('products'),
-				'products' => $this->DB->products_view()->where('parent_product_id IS NULL and active = 1')->orderBy('name', 'COLLATE NOCASE'),
-				'isSubProductOfOthers' => false,
+				'products' => $this->DB->products_view()->where('active = 1')->orderBy('name', 'COLLATE NOCASE'),
 				'mode' => 'create'
 			]);
 		}
@@ -225,8 +224,7 @@ class StockController extends BaseController
 				'shoppinglocations' => $this->DB->shopping_locations()->where('active = 1')->orderBy('name', 'COLLATE NOCASE'),
 				'productgroups' => $this->DB->product_groups()->where('active = 1')->orderBy('name', 'COLLATE NOCASE'),
 				'userfields' => UserfieldsService::GetInstance()->GetFields('products'),
-				'products' => $this->DB->products_view()->where('id != :1 AND parent_product_id IS NULL and active = 1', $product->id)->orderBy('name', 'COLLATE NOCASE'),
-				'isSubProductOfOthers' => $this->DB->products()->where('parent_product_id = :1', $product->id)->count() !== 0,
+				'products' => $this->DB->products_view()->where('id != :1 AND id NOT IN (SELECT sub_product_id FROM products_resolved WHERE parent_product_id = :1) AND active = 1', $product->id)->orderBy('name', 'COLLATE NOCASE'), // The product itself and its sub products (over all nesting levels) can't be its parent product
 				'mode' => 'edit',
 				'quConversions' => $this->DB->quantity_unit_conversions()->where('product_id', $product->id),
 				'productBarcodeUserfields' => UserfieldsService::GetInstance()->GetFields('product_barcodes'),
