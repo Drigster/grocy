@@ -20,29 +20,29 @@ ARG GROCY_VERSION="parent-products/8-disallow-direct-consume"
 # hadolint ignore=DL3003
 RUN \
     apk add --no-cache \
-        nginx=1.30.9-r0 \
-        php85-ctype=8.5.13-r0 \
-        php85-exif=8.5.13-r0 \
-        php85-fileinfo=8.5.13-r0 \
-        php85-fpm=8.5.13-r0 \
-        php85-gd=8.5.13-r0 \
-        php85-iconv=8.5.13-r0 \
-        php85-intl=8.5.13-r0 \
-        php85-ldap=8.5.13-r0 \
-        php85-mbstring=8.5.13-r0 \
-        php85-pdo_sqlite=8.5.13-r0 \
-        php85-pdo=8.5.13-r0 \
-        php85-simplexml=8.5.13-r0 \
-        php85-tokenizer=8.5.13-r0 \
-        php85-openssl=8.5.13-r0 \
-        php85=8.5.13-r0 \
+        nginx \
+        php85-ctype \
+        php85-exif \
+        php85-fileinfo \
+        php85-fpm \
+        php85-gd \
+        php85-iconv \
+        php85-intl \
+        php85-ldap \
+        php85-mbstring \
+        php85-pdo_sqlite \
+        php85-pdo \
+        php85-simplexml \
+        php85-tokenizer \
+        php85-openssl \
+        php85 \
     \
     && apk add --no-cache --virtual .build-dependencies \
-        git=2.54.1-r0 \
-        nodejs=24.22.3-r0 \
-        npm=11.12.1-r0 \
-        patch=2.8.1-r0 \
-        php85-phar=8.5.13-r0 \
+        git \
+        nodejs \
+        npm \
+        patch \
+        php85-phar \
     \
     && git clone --branch "${GROCY_VERSION}" --depth=1 \
         "${GROCY_REPOSITORY}" /var/www/grocy \
