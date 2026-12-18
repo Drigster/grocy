@@ -1168,9 +1168,6 @@ msgstr ""
 msgid "Parent product"
 msgstr ""
 
-msgid "Not possible because this product is already used as a parent product in another product"
-msgstr ""
-
 msgid "Default conversions"
 msgstr ""
 
