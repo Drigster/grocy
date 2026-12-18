@@ -37,6 +37,12 @@ RUN \
         php85-openssl \
         php85 \
     \
+    # SQLite 3.54.x (Alpine 3.24) fails with "VIEWs and/or subqueries nested
+    # too deep" on any product change (grocy/grocy#3010), fixed in 3.55.0
+    && apk add --no-cache \
+        --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
+        "sqlite-libs>=3.55.0" \
+    \
     && apk add --no-cache --virtual .build-dependencies \
         git \
         nodejs \

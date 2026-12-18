@@ -1,6 +1,6 @@
 ---
 name: Grocy (Drigster fork)
-version: 4.8.0-fork.2
+version: 4.8.0-fork.3
 slug: grocy_fork
 description: Grocy built from the Drigster/grocy fork (multiple parent product nesting levels)
 url: https://github.com/Drigster/grocy/tree/ha-addon
