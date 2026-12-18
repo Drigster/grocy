@@ -448,23 +448,7 @@ class StockService extends BaseService
 				$potentialStockEntries = FindAllObjectsInArrayByPropertyValue($potentialStockEntries, 'stock_id', $specificStockEntryId);
 			}
 
-			// The potential stock entries are already filtered by location, specific stock entry and (if allowed) include sub products,
-			// those amounts need to be converted to the QU stock of this product (as done below when consuming them)
-			$productStockAmountTotal = 0;
-			foreach ($potentialStockEntries as $stockEntry)
-			{
-				$stockEntryAmount = $stockEntry->amount;
-				if ($stockEntry->product_id != $productId)
-				{
-					$subProduct = $this->DB->products($stockEntry->product_id);
-					$conversion = $this->DB->cache__quantity_unit_conversions_resolved()->where('product_id = :1 AND from_qu_id = :2 AND to_qu_id = :3', $stockEntry->product_id, $productDetails->product->qu_id_stock, $subProduct->qu_id_stock)->fetch();
-					if ($conversion != null)
-					{
-						$stockEntryAmount = $stockEntryAmount / $conversion->factor;
-					}
-				}
-				$productStockAmountTotal += $stockEntryAmount;
-			}
+			$productStockAmountTotal = $this->GetStockEntriesAmount($productDetails->product, $potentialStockEntries);
 			if (round($amount, 2) > round($productStockAmountTotal, 2))
 			{
 				throw new \Exception('Amount to be consumed cannot be > current unopened stock amount (if supplied, at the desired location)');
@@ -914,6 +898,29 @@ class StockService extends BaseService
 		return $returnData;
 	}
 
+	// Returns the total amount of the given stock entries (as returned by GetProductStockEntries, so already filtered by location / opened state
+	// and including sub products when substitution is allowed) in the QU stock of the given product (sub product amounts are converted)
+	private function GetStockEntriesAmount($product, $stockEntries)
+	{
+		$amount = 0;
+		foreach ($stockEntries as $stockEntry)
+		{
+			$stockEntryAmount = $stockEntry->amount;
+			if ($stockEntry->product_id != $product->id)
+			{
+				$subProduct = $this->DB->products($stockEntry->product_id);
+				$conversion = $this->DB->cache__quantity_unit_conversions_resolved()->where('product_id = :1 AND from_qu_id = :2 AND to_qu_id = :3', $stockEntry->product_id, $product->qu_id_stock, $subProduct->qu_id_stock)->fetch();
+				if ($conversion != null)
+				{
+					$stockEntryAmount = $stockEntryAmount / $conversion->factor;
+				}
+			}
+			$amount += $stockEntryAmount;
+		}
+
+		return $amount;
+	}
+
 	public function GetProductStockEntries(int $productId, $locationId = null, $excludeOpened = false, $allowSubproductSubstitution = false)
 	{
 		$sqlWhereProductId = 'product_id = ' . $productId;
@@ -1049,22 +1056,15 @@ class StockService extends BaseService
 			throw new \Exception('Opening tare weight handling enabled products is not supported');
 		}
 
-		if ($locationId === null)
-		{
-			$productStockAmountUnopened = $this->DB->stock()->where('product_id = :1 AND open = 0', $productId)->sum('amount');
-		}
-		else
-		{
-			$productStockAmountUnopened = $this->DB->stock()->where('product_id = :1 AND open = 0 AND location_id = :2', $productId, $locationId)->sum('amount');
-		}
-		if ($amount > $productStockAmountUnopened)
-		{
-			throw new \Exception('Amount to be opened cannot be > current unopened stock amount (if supplied, at the desired location)');
-		}
-
 		if ($specificStockEntryId !== 'default')
 		{
 			$potentialStockEntries = FindAllObjectsInArrayByPropertyValue($potentialStockEntries, 'stock_id', $specificStockEntryId);
+		}
+
+		$productStockAmountUnopened = $this->GetStockEntriesAmount($product, $potentialStockEntries);
+		if (round($amount, 2) > round($productStockAmountUnopened, 2))
+		{
+			throw new \Exception('Amount to be opened cannot be > current unopened stock amount (if supplied, at the desired location)');
 		}
 
 		if ($transactionId === null)
