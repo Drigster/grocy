@@ -341,6 +341,15 @@ class StockApiController extends BaseApiController
 				$allowSubproductSubstitution = $requestBody['allow_subproduct_substitution'];
 			}
 
+			if ($specificStockEntryId === 'default')
+			{
+				$product = $this->DB->products($args['productId']);
+				if ($product !== null && $product->disable_direct_consume == 1)
+				{
+					throw new \Exception('This product can\'t be consumed directly, consume one of its sub products instead');
+				}
+			}
+
 			$transactionId = null;
 			$transactionId = StockService::GetInstance()->ConsumeProduct($args['productId'], $requestBody['amount'], $spoiled, $transactionType, $specificStockEntryId, $recipeId, $locationId, $transactionId, $allowSubproductSubstitution, $consumeExact);
 			$args['transactionId'] = $transactionId;

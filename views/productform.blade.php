@@ -655,6 +655,20 @@
 				</div>
 			</div>
 
+			<div class="form-group">
+				<div class="custom-control custom-checkbox">
+					<input @if($mode=='edit'
+						&&
+						$product->disable_direct_consume == 1) checked @endif class="form-check-input custom-control-input" type="checkbox" id="disable_direct_consume" name="disable_direct_consume" value="1">
+					<label class="form-check-label custom-control-label"
+						for="disable_direct_consume">{{ $__t('Can\'t be consumed directly') }}&nbsp;<i class="fa-solid fa-question-circle text-muted"
+							data-toggle="tooltip"
+							data-trigger="hover click"
+							title="{{ $__t('When enabled, this product can\'t be consumed on the consume page or the stock overview, only its sub products can (useful for parent products which are just used as a generic product, recipes and chores can still use it to consume any of its sub products)') }}"></i>
+					</label>
+				</div>
+			</div>
+
 			@include('components.userfieldsform', array(
 			'userfields' => $userfields,
 			'entity' => 'products'
